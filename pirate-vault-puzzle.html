@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Curse of Captain Blackwood's Vault</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Cinzel+Decorative:wght@400;700;900&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parchment: #F5E6C8;
+    --parchment-light: #FFF8E7;
+    --dark-brown: #3E2723;
+    --med-brown: #5D4037;
+    --light-brown: #8D6E63;
+    --gold: #D4A017;
+    --red: #8B0000;
+    --cream: #FFF8E7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #2c1810;
+    font-family: 'IM Fell English', serif;
+    color: var(--dark-brown);
+  }
+
+  .page {
+    background: var(--parchment);
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 50px 60px;
+    border: 3px solid var(--dark-brown);
+    outline: 1px solid var(--dark-brown);
+    outline-offset: 5px;
+    position: relative;
+    box-shadow: 0 0 40px rgba(0,0,0,0.5);
+  }
+
+  .page::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px solid var(--med-brown);
+    pointer-events: none;
+  }
+
+  /* Ensure each .page starts on a new printed page */
+  @media print {
+    body { background: white; }
+    .page {
+      box-shadow: none;
+      margin: 0 auto;
+      border: 2px solid var(--dark-brown);
+      outline: none;
+      page-break-after: always;
+      page-break-inside: avoid;
+    }
+    .page::before { display: none; }
+    .no-print { display: none !important; }
+  }
+
+  h1 {
+    font-family: 'Cinzel Decorative', serif;
+    text-align: center;
+    font-size: 2rem;
+    color: var(--dark-brown);
+    letter-spacing: 0.05em;
+  }
+
+  h2 {
+    font-family: 'Cinzel', serif;
+    text-align: center;
+    font-size: 1.1rem;
+    color: var(--red);
+    margin-top: 5px;
+    letter-spacing: 0.15em;
+  }
+
+  h3 {
+    font-family: 'Cinzel', serif;
+    text-align: center;
+    font-size: 1.3rem;
+    color: var(--dark-brown);
+    margin-top: 5px;
+  }
+
+  .divider {
+    text-align: center;
+    color: var(--gold);
+    font-size: 1.2rem;
+    margin: 15px 0;
+    letter-spacing: 0.5em;
+  }
+
+  .flavor {
+    text-align: center;
+    font-style: italic;
+    color: var(--med-brown);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 15px 30px;
+  }
+
+  .story-text {
+    text-align: center;
+    color: var(--med-brown);
+    font-style: italic;
+    line-height: 1.8;
+    font-size: 0.95rem;
+    margin: 20px 20px;
+  }
+
+  .orders-box {
+    background: var(--cream);
+    border: 2px solid var(--dark-brown);
+    border-radius: 8px;
+    padding: 20px 30px;
+    margin: 25px 20px;
+  }
+
+  .orders-box h3 {
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+  }
+
+  .orders-box ol {
+    color: var(--med-brown);
+    padding-left: 20px;
+    line-height: 1.8;
+    font-size: 0.95rem;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    text-align: center;
+    font-size: 1.05rem;
+    color: var(--dark-brown);
+    margin: 25px 0 15px;
+    letter-spacing: 0.1em;
+  }
+
+  /* CIPHER TABLE - Round 1 */
+  .cipher-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 0;
+    max-width: 550px;
+    margin: 15px auto;
+    border: 1px solid var(--med-brown);
+  }
+
+  .cipher-cell {
+    border: 1px solid var(--med-brown);
+    text-align: center;
+    padding: 6px 2px;
+    background: var(--cream);
+  }
+
+  .cipher-cell .plain {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--dark-brown);
+  }
+
+  .cipher-cell .cipher {
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    color: var(--med-brown);
+    margin-top: 2px;
+  }
+
+  .cipher-cell .cipher.hidden {
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  .encoded-message {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--red);
+    letter-spacing: 0.15em;
+    margin: 15px 0;
+    line-height: 1.8;
+  }
+
+  .answer-line {
+    border-bottom: 2px dashed var(--light-brown);
+    margin: 10px 40px;
+    height: 25px;
+  }
+
+  .answer-label {
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--dark-brown);
+    margin-top: 20px;
+  }
+
+  .workspace {
+    margin: 15px 30px;
+  }
+
+  .workspace-line {
+    border-bottom: 1px dotted var(--light-brown);
+    height: 22px;
+  }
+
+  .key-fragment-box {
+    background: var(--cream);
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    padding: 15px 20px;
+    margin: 25px 80px;
+    text-align: center;
+  }
+
+  .key-fragment-box h4 {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--dark-brown);
+    margin-bottom: 5px;
+  }
+
+  .key-fragment-box p {
+    color: var(--med-brown);
+    font-size: 0.9rem;
+  }
+
+  /* NAVIGATION GRID - Round 2 */
+  .nav-grid-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 20px;
+    margin: 15px 0;
+    flex-wrap: wrap;
+  }
+
+  .nav-grid {
+    display: grid;
+    grid-template-columns: 25px repeat(10, 36px);
+    grid-template-rows: 25px repeat(10, 36px);
+    gap: 0;
+  }
+
+  .nav-grid .header-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: var(--light-brown);
+    font-family: 'Cinzel', serif;
+  }
+
+  .nav-grid .grid-cell {
+    border: 1px solid var(--med-brown);
+    background: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--dark-brown);
+    position: relative;
+  }
+
+  .nav-grid .grid-cell.start::after {
+    content: 'START';
+    position: absolute;
+    top: 1px;
+    font-size: 0.4rem;
+    font-family: 'Cinzel', serif;
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  .compass-img {
+    width: 70px;
+    height: 70px;
+    margin-top: 10px;
+  }
+
+  .bearings-list {
+    max-width: 500px;
+    margin: 15px auto;
+    padding-left: 20px;
+  }
+
+  .bearings-list li {
+    color: var(--med-brown);
+    margin: 5px 0;
+    font-size: 0.95rem;
+  }
+
+  .letter-blanks {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 1.1rem;
+    color: var(--dark-brown);
+    letter-spacing: 0.3em;
+    margin: 15px 0;
+    font-weight: 700;
+  }
+
+  /* LOGIC PUZZLE - Round 3 */
+  .captains-ships {
+    text-align: center;
+    color: var(--med-brown);
+    font-size: 0.95rem;
+    margin: 5px 0;
+    letter-spacing: 0.02em;
+  }
+
+  .clue-list {
+    max-width: 580px;
+    margin: 15px auto;
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .clue-list li {
+    color: var(--med-brown);
+    margin: 8px 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    padding-left: 25px;
+    position: relative;
+  }
+
+  .clue-list li::before {
+    position: absolute;
+    left: 0;
+    color: var(--dark-brown);
+    font-weight: 700;
+  }
+
+  .logic-grid {
+    margin: 15px auto;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+
+  .logic-grid th {
+    background: var(--cream);
+    border: 1px solid var(--med-brown);
+    padding: 8px 10px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    color: var(--dark-brown);
+    min-width: 65px;
+    text-align: center;
+  }
+
+  .logic-grid td {
+    border: 1px solid var(--med-brown);
+    padding: 14px 10px;
+    background: var(--cream);
+    min-width: 65px;
+  }
+
+  .logic-grid .row-header {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 0.7rem;
+    color: var(--dark-brown);
+    text-align: center;
+    background: var(--cream);
+  }
+
+  /* ACROSTIC - Round 4 */
+  .journal-entry {
+    margin: 15px 30px;
+    line-height: 1.7;
+  }
+
+  .journal-entry h4 {
+    font-family: 'Cinzel', serif;
+    font-size: 0.95rem;
+    color: var(--dark-brown);
+    margin: 20px 0 10px;
+  }
+
+  .journal-line {
+    color: var(--med-brown);
+    font-size: 0.95rem;
+    margin: 4px 0;
+  }
+
+  .journal-line .first-letter {
+    color: var(--red);
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .decode-hints {
+    max-width: 550px;
+    margin: 15px auto;
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .decode-hints li {
+    color: var(--med-brown);
+    margin: 6px 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .work-blanks {
+    margin: 15px 40px;
+    color: var(--dark-brown);
+    font-size: 0.9rem;
+    line-height: 2.2;
+    font-weight: 700;
+    font-family: 'Cinzel', serif;
+  }
+
+  /* CARDS - Round 5 */
+  .hand-section {
+    text-align: center;
+    margin: 25px 0;
+  }
+
+  .hand-section h4 {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    color: var(--dark-brown);
+    margin-bottom: 12px;
+  }
+
+  .cards-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .card {
+    width: 65px;
+    height: 95px;
+    background: var(--cream);
+    border: 2px solid var(--dark-brown);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+  }
+
+  .card.black { color: var(--dark-brown); }
+  .card.red-suit { color: var(--red); }
+
+  .card .suit {
+    font-size: 1rem;
+    margin-top: -2px;
+  }
+
+  .arrow {
+    font-size: 1.5rem;
+    color: var(--gold);
+    font-weight: 700;
+    margin: 0 10px;
+  }
+
+  .result-box {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    color: var(--dark-brown);
+    font-weight: 700;
+  }
+
+  .hints-list {
+    max-width: 520px;
+    margin: 15px auto;
+    list-style: disc;
+    padding-left: 25px;
+  }
+
+  .hints-list li {
+    color: var(--med-brown);
+    margin: 6px 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  /* FINAL PAGE */
+  .key-assembly {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 15px 0;
+    flex-wrap: wrap;
+  }
+
+  .key-box {
+    width: 45px;
+    height: 45px;
+    border: 2px solid var(--gold);
+    background: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Courier New', monospace;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--dark-brown);
+  }
+
+  .key-box-label {
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--light-brown);
+    margin-top: 3px;
+    font-family: 'Cinzel', serif;
+  }
+
+  .key-box-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .encrypted-phrase {
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: var(--red);
+    letter-spacing: 0.2em;
+    margin: 15px 0;
+  }
+
+  .vigenere-instructions {
+    max-width: 580px;
+    margin: 15px auto;
+    padding-left: 20px;
+  }
+
+  .vigenere-instructions li {
+    color: var(--med-brown);
+    margin: 5px 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .vigenere-table-container {
+    overflow-x: auto;
+    margin: 15px 0;
+  }
+
+  .vigenere-table {
+    border-collapse: collapse;
+    margin: 0 auto;
+    font-size: 0.55rem;
+    font-family: 'Courier New', monospace;
+  }
+
+  .vigenere-table th {
+    background: #E8D5B0;
+    border: 1px solid #D4C4A8;
+    padding: 3px 5px;
+    font-weight: 700;
+    color: var(--dark-brown);
+    min-width: 18px;
+    text-align: center;
+  }
+
+  .vigenere-table td {
+    border: 1px solid #D4C4A8;
+    padding: 3px 5px;
+    text-align: center;
+    color: var(--med-brown);
+    min-width: 18px;
+  }
+
+  .vigenere-table tr:nth-child(odd) td { background: var(--cream); }
+  .vigenere-table tr:nth-child(even) td { background: var(--parchment); }
+  .vigenere-table td.row-header {
+    background: #E8D5B0 !important;
+    font-weight: 700;
+    color: var(--dark-brown);
+  }
+
+  .vigenere-hint {
+    text-align: center;
+    font-style: italic;
+    font-size: 0.8rem;
+    color: var(--light-brown);
+    margin: 8px 0;
+  }
+
+  .shout-it {
+    text-align: center;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--red);
+    margin: 25px 0 10px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ANSWER KEY */
+  .answer-key-section {
+    margin: 15px 0;
+  }
+
+  .answer-key-section h4 {
+    font-family: 'Cinzel', serif;
+    color: var(--red);
+    font-size: 0.95rem;
+    margin: 15px 0 5px;
+  }
+
+  .answer-key-section p {
+    color: var(--med-brown);
+    font-size: 0.9rem;
+    margin: 3px 0 3px 20px;
+    line-height: 1.5;
+  }
+
+  .answer-key-section .final-answer {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--dark-brown);
+    text-align: center;
+    margin: 15px 0;
+    font-family: 'Cinzel', serif;
+  }
+
+  .skull-icon {
+    text-align: center;
+    font-size: 1.5rem;
+    margin: 10px 0;
+  }
+
+  .footer-line {
+    text-align: center;
+    font-style: italic;
+    color: var(--light-brown);
+    font-size: 0.85rem;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== COVER PAGE ==================== -->
+<div class="page">
+  <h1>The Curse of</h1>
+  <h1 style="font-size: 1.7rem; margin-top: 5px;">Captain Blackwood's Vault</h1>
+  <div class="divider">⚓ ☠ ⚓</div>
+
+  <div class="story-text">
+    Captain Blackwood was the most feared pirate of the Southern Seas.<br>
+    Before he vanished into legend, he locked his greatest treasure<br>
+    behind a vault sealed with an unbreakable cipher.<br><br>
+    He scattered the cipher key across five deadly challenges,<br>
+    knowing that only the sharpest crew could piece it together.<br><br>
+    Each challenge ye solve reveals a fragment of the key.<br>
+    Assemble the full key, decode the Captain's final words,<br>
+    and be the first to shout them aloud to claim the prize.<br><br>
+    But beware — the Captain was fond of trickery.<br>
+    Not all that glitters be gold, and not all paths lead true.
+  </div>
+
+  <div class="orders-box">
+    <h3>Orders for the Crew</h3>
+    <ol>
+      <li>Work in teams of two. Pen and paper only — no phones!</li>
+      <li>Solve all five rounds. Each yields part of the cipher key.</li>
+      <li>Record yer key fragments on the <strong>FINAL PAGE</strong>.</li>
+      <li>Use the key to decode the Captain's last words.</li>
+      <li>First team to shout the decoded phrase <strong>WINS</strong> the treasure!</li>
+    </ol>
+  </div>
+
+  <div class="footer-line">~ May fortune favor the bold ~</div>
+</div>
+
+<!-- ==================== ROUND 1 ==================== -->
+<div class="page">
+  <h2>~ Round I ~</h2>
+  <h3>"The Captain's Cipher"</h3>
+  <div class="divider">⚓ ☠ ⚓</div>
+
+  <div class="flavor">
+    Captain Blackwood kept his log in a secret cipher. We've recovered a fragment
+    of his codebook, but some symbols remain unknown. Crack the code to reveal his message.
+  </div>
+
+  <div class="section-title">~ The Captain's Codebook (Partial) ~</div>
+
+  <div class="cipher-grid" id="cipherGrid"></div>
+
+  <div class="section-title">~ The Captain's Encoded Message ~</div>
+
+  <div class="encoded-message">
+    BIT YPCVB ATG STBBTC<br>
+    PV Z XV PF ZNCB
+  </div>
+
+  <div class="answer-label">Decoded Message:</div>
+  <div class="answer-line"></div>
+  <div class="answer-line"></div>
+
+  <div class="section-title">Work Space</div>
+  <div class="workspace">
+    <div class="workspace-line"></div>
+    <div class="workspace-line"></div>
+    <div class="workspace-line"></div>
+    <div class="workspace-line"></div>
+    <div class="workspace-line"></div>
+    <div class="workspace-line"></div>
+  </div>
+
+  <div class="key-fragment-box">
+    <h4>Key Fragment #1</h4>
+    <p>Record the letter revealed by the decoded message: _______</p>
+  </div>
+</div>
+
+<!-- ==================== ROUND 2 ==================== -->
+<div class="page">
+  <h2>~ Round II ~</h2>
+  <h3>"The Navigator's Chart"</h3>
+  <div class="divider">⚓ ☠ ⚓</div>
+
+  <div class="flavor">
+    The Navigator left a chart with hidden directions. Follow the bearings exactly
+    from the starting skull. Collect each letter ye land on. The letters spell a word —
+    the <strong>LAST</strong> letter of that word is yer key fragment.
+  </div>
+
+  <div class="nav-grid-container">
+    <div class="nav-grid" id="navGrid"></div>
+    <div style="text-align:center; margin-top: 10px;">
+      <svg class="compass-img" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="45" fill="none" stroke="#3E2723" stroke-width="2"/>
+        <circle cx="50" cy="50" r="40" fill="none" stroke="#8D6E63" stroke-width="0.5"/>
+        <text x="50" y="18" text-anchor="middle" font-family="Cinzel" font-size="10" font-weight="700" fill="#3E2723">N</text>
+        <text x="88" y="54" text-anchor="middle" font-family="Cinzel" font-size="10" font-weight="700" fill="#3E2723">E</text>
+        <text x="50" y="92" text-anchor="middle" font-family="Cinzel" font-size="10" font-weight="700" fill="#3E2723">S</text>
+        <text x="12" y="54" text-anchor="middle" font-family="Cinzel" font-size="10" font-weight="700" fill="#3E2723">W</text>
+        <line x1="50" y1="25" x2="50" y2="42" stroke="#3E2723" stroke-width="1.5"/>
+        <line x1="50" y1="58" x2="50" y2="75" stroke="#3E2723" stroke-width="1.5"/>
+        <line x1="25" y1="50" x2="42" y2="50" stroke="#3E2723" stroke-width="1.5"/>
+        <line x1="58" y1="50" x2="75" y2="50" stroke="#3E2723" stroke-width="1.5"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="section-title">~ The Navigator's Bearings ~</div>
+  <p style="text-align:center; color: var(--med-brown); font-size: 0.9rem; margin-bottom: 8px;">Begin at the skull marked START. Record that letter, then follow these bearings:</p>
+  <ol class="bearings-list">
+    <li>Sail <strong>3 squares SOUTH</strong>. Record the letter.</li>
+    <li>Sail <strong>2 squares EAST</strong>. Record the letter.</li>
+    <li>Sail <strong>2 squares SOUTH</strong>. Record the letter.</li>
+    <li>Sail <strong>2 squares EAST</strong>. Record the letter.</li>
+    <li>Sail <strong>2 squares NORTH</strong>. Record the letter.</li>
+    <li>Sail <strong>2 squares EAST</strong>. Record the letter.</li>
+    <li>Sail <strong>3 squares NORTH</strong>. Record the letter.</li>
+  </ol>
+
+  <div class="letter-blanks">__ &nbsp; __ &nbsp; __ &nbsp; __ &nbsp; __ &nbsp; __ &nbsp; __ &nbsp; __</div>
+  <div class="answer-label">Word Spelled: ________________</div>
+  <p style="text-align:center; color: var(--red); font-style: italic; margin-top: 8px; font-size: 0.9rem;">The LAST letter of this word is yer key fragment.</p>
+
+  <div class="key-fragment-box">
+    <h4>Key Fragment #2</h4>
+    <p>The last letter of the word: _______</p>
+  </div>
+</div>
+
+<!-- ==================== ROUND 3 ==================== -->
+<div class="page">
+  <h2>~ Round III ~</h2>
+  <h3>"The Quartermaster's Ledger"</h3>
+  <div class="divider">⚓ ☠ ⚓</div>
+
+  <div class="flavor">
+    The Quartermaster tracked five pirate captains and their conquests.
+    Use the clues to determine which captain sailed which ship.
+    The captain of the <strong>URSA</strong> will reveal yer key fragment — take his first initial.
+  </div>
+
+  <div class="section-title">The Captains</div>
+  <p class="captains-ships">Ulrich &nbsp;•&nbsp; Bartholomew &nbsp;•&nbsp; Cornelius &nbsp;•&nbsp; Desmond &nbsp;•&nbsp; Finnegan</p>
+
+  <div class="section-title">The Ships</div>
+  <p class="captains-ships">Black Tide &nbsp;•&nbsp; Crimson Fang &nbsp;•&nbsp; Dread Serpent &nbsp;•&nbsp; Flying Hawk &nbsp;•&nbsp; Ursa</p>
+
+  <div class="section-title">~ Clues from the Ledger ~</div>
+  <ul class="clue-list">
+    <li><strong>1.</strong> Cornelius refuses to sail any ship with a color in its name.</li>
+    <li><strong>2.</strong> The captain of the Black Tide has more letters in his name than Finnegan.</li>
+    <li><strong>3.</strong> Bartholomew once dueled the captain of the Crimson Fang and lost.</li>
+    <li><strong>4.</strong> Finnegan has never sailed a ship named after a creature of the deep.</li>
+    <li><strong>5.</strong> The captain whose name starts with 'U' does not sail the Black Tide.</li>
+    <li><strong>6.</strong> Desmond's ship is named after a natural phenomenon of the sea.</li>
+    <li><strong>7.</strong> The Dread Serpent's captain has a name longer than 6 letters.</li>
+    <li><strong>8.</strong> Cornelius does not captain the Ursa.</li>
+  </ul>
+
+  <div class="section-title">~ Work Grid ~</div>
+  <table class="logic-grid" style="margin: 15px auto;">
+    <thead>
+      <tr>
+        <th></th>
+        <th>Black Tide</th>
+        <th>Crimson Fang</th>
+        <th>Dread Serp.</th>
+        <th>Flying Hawk</th>
+        <th>Ursa</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="row-header">Ulrich</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="row-header">Bartholomew</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="row-header">Cornelius</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="row-header">Desmond</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td class="row-header">Finnegan</td><td></td><td></td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <div class="key-fragment-box">
+    <h4>Key Fragment #3</h4>
+    <p>First initial of the captain who sails the URSA: _______</p>
+  </div>
+</div>
+
+<!-- ==================== ROUND 4 ==================== -->
+<div class="page">
+  <h2>~ Round IV ~</h2>
+  <h3>"The Cartographer's Secret"</h3>
+  <div class="divider">⚓ ☠ ⚓</div>
+
+  <div class="flavor">
+    The Cartographer hid messages in plain sight within his writings.
+    This page from his journal conceals <strong>TWO</strong> key fragments. To find them,
+    ye must look at the text from the right angle. Some secrets hide at the edges.
+  </div>
+
+  <div class="journal-entry">
+    <h4>Entry the First — On the Winds of Fortune</h4>
+    <p class="journal-line"><span class="first-letter">F</span>ar beyond the horizon, where the sea meets flame,</p>
+    <p class="journal-line"><span class="first-letter">O</span>ld salts whisper of gold buried deep without name.</p>
+    <p class="journal-line"><span class="first-letter">U</span>nder stars that have guided us true through the night,</p>
+    <p class="journal-line"><span class="first-letter">R</span>estless waves crash like thunder with furious might.</p>
+    <p class="journal-line"><span class="first-letter">T</span>ides will turn as the moon pulls the ocean's dark veil,</p>
+    <p class="journal-line"><span class="first-letter">E</span>very compass will falter when facing the gale.</p>
+    <p class="journal-line"><span class="first-letter">E</span>ast of nowhere, a lighthouse stands broken and bare,</p>
+    <p class="journal-line"><span class="first-letter">N</span>o man living has found what the captain hid there.</p>
+
+    <h4>Entry the Second — The Reckoning</h4>
+    <p class="journal-line"><span class="first-letter">F</span>ortune favors the bold, so the ancients would say,</p>
+    <p class="journal-line"><span class="first-letter">O</span>nly fools chase the wind on a dark moonless day.</p>
+    <p class="journal-line"><span class="first-letter">U</span>nder cannon and cutlass, the brave met their end,</p>
+    <p class="journal-line"><span class="first-letter">R</span>eckoning comes for us all — neither foe nor a friend.</p>
+  </div>
+
+  <div class="section-title">~ Decode the Cartographer's Secret ~</div>
+  <ul class="decode-hints">
+    <li>The first letters that bleed red hold a number in disguise.</li>
+    <li>Entry the First reveals one number. Entry the Second reveals another.</li>
+    <li>Convert each number to its place in the alphabet (1=A, 2=B, 3=C...)</li>
+    <li>These TWO letters are yer key fragments for positions 4 and 5.</li>
+  </ul>
+
+  <div class="work-blanks">
+    First letters, Entry 1: __ __ __ __ __ __ __ __ &nbsp;&nbsp; Number: _______ &nbsp;&nbsp; Letter: _______<br>
+    First letters, Entry 2: __ __ __ __ &nbsp;&nbsp; Number: _______ &nbsp;&nbsp; Letter: _______
+  </div>
+
+  <div class="key-fragment-box">
+    <h4>Key Fragments #4 and #5</h4>
+    <p>Position 4: _______ &nbsp;&nbsp;&nbsp; Position 5: _______</p>
+  </div>
+</div>
+
+<!-- ==================== ROUND 5 ==================== -->
+<div class="page">
+  <h2>~ Round V ~</h2>
+  <h3>"The Dead Man's Hand"</h3>
+  <div class="divider">⚓ ☠ ⚓</div>
+
+  <div class="flavor">
+    Pirates gambled with more than gold — they gambled with secrets.
+    The Dead Man left three hands of cards on the table. The first hand's secret
+    has been solved for ye. Study the pattern, then solve the remaining two.
+  </div>
+
+  <!-- EXAMPLE HAND -->
+  <div class="hand-section">
+    <h4>The Example (Solved)</h4>
+    <div class="cards-row">
+      <div class="card black"><span>3</span><span class="suit">♠</span></div>
+      <div class="card red-suit"><span>5</span><span class="suit">♥</span></div>
+      <div class="card red-suit"><span>A</span><span class="suit">♦</span></div>
+      <span class="arrow">→</span>
+      <span class="result-box">14 = N</span>
+    </div>
+    <p style="text-align:center; color: var(--light-brown); font-style: italic; font-size: 0.85rem; margin-top: 8px;">(The 14th letter of the alphabet is N)</p>
+  </div>
+
+  <!-- HAND A -->
+  <div class="hand-section">
+    <h4>Hand A — Solve this one</h4>
+    <div class="cards-row">
+      <div class="card black"><span>2</span><span class="suit">♣</span></div>
+      <div class="card black"><span>4</span><span class="suit">♠</span></div>
+      <div class="card red-suit"><span>3</span><span class="suit">♥</span></div>
+      <span class="arrow">→</span>
+      <span class="result-box">___ = ___</span>
+    </div>
+  </div>
+
+  <!-- HAND B -->
+  <div class="hand-section">
+    <h4>Hand B — Solve this one</h4>
+    <div class="cards-row">
+      <div class="card red-suit"><span>5</span><span class="suit">♦</span></div>
+      <div class="card black"><span>4</span><span class="suit">♣</span></div>
+      <div class="card black"><span>2</span><span class="suit">♠</span></div>
+      <span class="arrow">→</span>
+      <span class="result-box">___ = ___</span>
+    </div>
+  </div>
+
+  <div class="section-title">~ Clues for the Gamblers ~</div>
+  <ul class="hints-list">
+    <li>Aces be worth their face: 1. Number cards be their value.</li>
+    <li>The three cards in each hand follow the same secret operation.</li>
+    <li>Study the example: what do ye do with 3, 5, and 1 to arrive at 14?</li>
+    <li>Once ye have the number, the alphabet be yer final chart. (A=1, B=2, C=3 ... Z=26)</li>
+  </ul>
+
+  <div class="key-fragment-box">
+    <h4>Key Fragments #6 and #7</h4>
+    <p>Hand A letter: _______ &nbsp;&nbsp;&nbsp; Hand B letter: _______</p>
+  </div>
+</div>
+
+<!-- ==================== FINAL PAGE ==================== -->
+<div class="page">
+  <h1 style="font-size: 1.5rem;">Captain Blackwood's Vault</h1>
+  <h2>~ The Final Reckoning ~</h2>
+  <div class="divider">⚓ ☠ ⚓</div>
+
+  <div class="section-title">Step 1: Assemble the Cipher Key</div>
+  <p style="text-align: center; color: var(--med-brown); font-size: 0.9rem;">Write each key fragment in order:</p>
+
+  <div class="key-assembly">
+    <div class="key-box-wrapper"><div class="key-box"></div><div class="key-box-label">#1</div></div>
+    <div class="key-box-wrapper"><div class="key-box"></div><div class="key-box-label">#2</div></div>
+    <div class="key-box-wrapper"><div class="key-box"></div><div class="key-box-label">#3</div></div>
+    <div class="key-box-wrapper"><div class="key-box"></div><div class="key-box-label">#4</div></div>
+    <div class="key-box-wrapper"><div class="key-box"></div><div class="key-box-label">#5</div></div>
+    <div class="key-box-wrapper"><div class="key-box"></div><div class="key-box-label">#6</div></div>
+    <div class="key-box-wrapper"><div class="key-box"></div><div class="key-box-label">#7</div></div>
+  </div>
+
+  <div class="section-title">Step 2: Decode the Captain's Final Words</div>
+  <ol class="vigenere-instructions">
+    <li>Write yer key letters repeating under each cipher letter (skip spaces).</li>
+    <li>For each position: find the <strong>CIPHER letter</strong> in the <strong>TOP row</strong> of the table below.</li>
+    <li>Follow that column <strong>DOWN</strong> until ye reach the row starting with yer <strong>KEY letter</strong>.</li>
+    <li>The letter where column and row meet is the <strong>DECODED letter</strong>.</li>
+  </ol>
+
+  <div class="section-title">The Captain's Encrypted Words:</div>
+  <div class="encrypted-phrase" id="encryptedPhrase"></div>
+
+  <div class="answer-label">Decoded:</div>
+  <div class="answer-line"></div>
+
+  <div class="section-title">Vigenère Table</div>
+  <div class="vigenere-table-container">
+    <table class="vigenere-table" id="vigenereTable"></table>
+  </div>
+  <p class="vigenere-hint">Find cipher letter on TOP → go down to KEY letter row → that cell = decoded letter</p>
+
+  <div class="shout-it">☠ FIRST TEAM TO SHOUT THE DECODED PHRASE WINS THE TREASURE! ☠</div>
+</div>
+
+
+<script>
+// Build the cipher grid
+(function() {
+  const plain =  "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const cipher = "XWAQTYBDPJZSRHFMUGLVONEICK";
+  const hidden = new Set(['L', 'P', 'S', 'T']);
+  const grid = document.getElementById('cipherGrid');
+  
+  for (let i = 0; i < 26; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'cipher-cell';
+    cell.innerHTML = `<div class="plain">${plain[i]}</div><div class="cipher ${hidden.has(plain[i]) ? 'hidden' : ''}">${hidden.has(plain[i]) ? '?' : cipher[i]}</div>`;
+    grid.appendChild(cell);
+  }
+})();
+
+// Build the navigation grid
+(function() {
+  const gridSize = 10;
+  const seed = 42;
+  // Simple seeded random
+  let s = seed;
+  function rand() { s = (s * 1103515245 + 12345) & 0x7fffffff; return s; }
+  
+  const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const grid = [];
+  for (let r = 0; r < gridSize; r++) {
+    grid[r] = [];
+    for (let c = 0; c < gridSize; c++) {
+      grid[r][c] = alpha[rand() % 26];
+    }
+  }
+  
+  // Place path word
+  const pathWord = "CARDINAL";
+  const pathCoords = [[1,1],[1,4],[3,4],[3,6],[5,6],[5,4],[7,4],[7,1]];
+  pathCoords.forEach((coord, i) => { grid[coord[0]][coord[1]] = pathWord[i]; });
+  
+  const container = document.getElementById('navGrid');
+  
+  // Corner cell
+  const corner = document.createElement('div');
+  corner.className = 'header-cell';
+  container.appendChild(corner);
+  
+  // Column headers
+  for (let c = 0; c < gridSize; c++) {
+    const h = document.createElement('div');
+    h.className = 'header-cell';
+    h.textContent = c + 1;
+    container.appendChild(h);
+  }
+  
+  // Rows
+  for (let r = 0; r < gridSize; r++) {
+    const rh = document.createElement('div');
+    rh.className = 'header-cell';
+    rh.textContent = r + 1;
+    container.appendChild(rh);
+    
+    for (let c = 0; c < gridSize; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'grid-cell' + (r === 1 && c === 1 ? ' start' : '');
+      cell.textContent = grid[r][c];
+      container.appendChild(cell);
+    }
+  }
+})();
+
+// Build encrypted phrase
+document.getElementById('encryptedPhrase').textContent = 'NZ BB D TZGLNRV PZUP ZBU QV';
+
+// Build Vigenere table
+(function() {
+  const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const table = document.getElementById('vigenereTable');
+  
+  // Header row
+  const thead = document.createElement('thead');
+  const headerRow = document.createElement('tr');
+  const emptyTh = document.createElement('th');
+  headerRow.appendChild(emptyTh);
+  for (let i = 0; i < 26; i++) {
+    const th = document.createElement('th');
+    th.textContent = alpha[i];
+    headerRow.appendChild(th);
+  }
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+  
+  // Body rows
+  const tbody = document.createElement('tbody');
+  for (let row = 0; row < 26; row++) {
+    const tr = document.createElement('tr');
+    const rowHeader = document.createElement('td');
+    rowHeader.className = 'row-header';
+    rowHeader.textContent = alpha[row];
+    tr.appendChild(rowHeader);
+    
+    for (let col = 0; col < 26; col++) {
+      const td = document.createElement('td');
+      td.textContent = alpha[(col - row + 26) % 26];
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+})();
+</script>
+
+</body>
+</html>
